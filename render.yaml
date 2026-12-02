@@ -1,0 +1,23 @@
+databases:
+  - name: rogue-detector-db
+    databaseName: rogue_detector
+    plan: free
+    region: oregon
+
+services:
+  - type: web
+    name: rogue-detector-soc
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: npm install --include=dev && npm --prefix backend install --include=dev && npm --prefix frontend install --include=dev && npm run build
+    startCommand: npm --prefix backend exec prisma db push && npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rogue-detector-db
+          property: connectionString
