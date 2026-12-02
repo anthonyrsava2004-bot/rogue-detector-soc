@@ -1,6 +1,7 @@
 import { createApp } from './app';
 import { env } from './config/env';
 import { ensureAuditImmutabilityTrigger, prisma } from './config/prisma';
+import { seedSyntheticDataIfEmpty } from './services/seed.service';
 
 async function bootstrap() {
   try {
@@ -14,6 +15,15 @@ async function bootstrap() {
       console.warn(
         '⚠️ [DB] Ejecuta "npm run db:setup" si aún no se han creado las tablas en PostgreSQL.'
       );
+    }
+
+    try {
+      const seeded = await seedSyntheticDataIfEmpty();
+      if (seeded) {
+        console.log('🌱 [DB-Seed] Datos sintéticos iniciales cargados automáticamente (10 activos).');
+      }
+    } catch (seedErr) {
+      console.warn('⚠️ [DB-Seed] No se pudo ejecutar el auto-seed inicial:', seedErr);
     }
 
     const app = createApp();
