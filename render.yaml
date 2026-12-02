@@ -12,7 +12,7 @@ services:
     region: oregon
     branch: main
     buildCommand: npm install --include=dev && npm --prefix backend install --include=dev && npm --prefix frontend install --include=dev && npm run build
-    startCommand: npm --prefix backend exec prisma db push && npm start
+    startCommand: cd backend && npx prisma db push && node dist/index.js
     healthCheckPath: /api/v1/health
     envVars:
       - key: NODE_ENV
