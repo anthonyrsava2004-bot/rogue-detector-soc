@@ -1,0 +1,53 @@
+{
+  "subnet": "192.168.100.0/24",
+  "data": {
+    "scanned_count": 5,
+    "devices": [
+      {
+        "ip": "192.168.100.10",
+        "mac": "00:1A:2B:3C:4D:01",
+        "vendor": "Dell Inc.",
+        "hostname": "SRV-AD-CORP01",
+        "type": "Servidor",
+        "risk_level": "Bajo",
+        "scanned_at": "2026-11-04T19:00:00.000Z"
+      },
+      {
+        "ip": "192.168.100.24",
+        "mac": "3C:52:82:99:10:AA",
+        "vendor": "HP Inc.",
+        "hostname": "GISELE GH",
+        "type": "Workstation",
+        "risk_level": "Bajo",
+        "scanned_at": "2026-11-04T19:00:00.000Z"
+      },
+      {
+        "ip": "192.168.100.50",
+        "mac": "AA:BB:CC:DD:EE:FF",
+        "vendor": "Android",
+        "hostname": "Galaxy s26",
+        "type": "Móvil",
+        "risk_level": "Alto",
+        "scanned_at": "2026-11-04T19:00:00.000Z"
+      },
+      {
+        "ip": "192.168.100.112",
+        "mac": "F4:0F:24:81:6B:33",
+        "vendor": "Android",
+        "hostname": "Motorola G9",
+        "type": "Móvil",
+        "risk_level": "Medio",
+        "scanned_at": "2026-11-04T19:00:00.000Z"
+      },
+      {
+        "ip": "192.168.100.205",
+        "mac": "DE:AD:BE:EF:12:99",
+        "vendor": "Raspberry Pi Trading",
+        "hostname": "RPI-DROPBOX-ROGUE",
+        "type": "IoT",
+        "risk_level": "Crítico",
+        "scanned_at": "2026-11-04T19:00:00.000Z"
+      }
+    ]
+  }
+}

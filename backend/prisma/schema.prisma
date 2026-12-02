@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Inventario vivo de activos conectados a la red (ISO 27001 A.5.9)
+model Device {
+  id          String   @id @default(uuid()) @db.Uuid
+  mac_address String   @unique @db.VarChar(17)
+  ip_address  String   @db.VarChar(45)
+  hostname    String   @default("Desconocido") @db.VarChar(255)
+  vendor      String   @default("Desconocido") @db.VarChar(255)
+  type        String   @default("Desconocido") @db.VarChar(30) // Móvil | Workstation | IoT | Servidor | Desconocido
+  status      String   @default("desconocido") @db.VarChar(20) // autorizado | desconocido | rogue
+  risk_level  String   @default("Medio") @db.VarChar(20)       // Bajo | Medio | Alto | Crítico
+  first_seen  DateTime @default(now()) @db.Timestamptz(6)
+  last_seen   DateTime @default(now()) @db.Timestamptz(6)
+
+  alerts Alert[]
+
+  @@index([status])
+  @@index([risk_level])
+  @@index([type])
+  @@index([last_seen(sort: Desc)])
+  @@map("devices")
+}
+
+/// Histórico de ejecuciones de descubrimiento enviadas por n8n
+model Scan {
+  id                String   @id @default(uuid()) @db.Uuid
+  subnet            String   @db.VarChar(64)
+  detected_count    Int      @default(0)
+  new_devices_count Int      @default(0)
+  scanned_at        DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([scanned_at(sort: Desc)])
+  @@map("scans")
+}
+
+/// Incidentes y alertas de dispositivos no autorizados o rogue
+model Alert {
+  id          String    @id @default(uuid()) @db.Uuid
+  device_id   String    @db.Uuid
+  severity    String    @db.VarChar(20) // Bajo | Medio | Alto | Crítico
+  description String    @db.Text
+  is_resolved Boolean   @default(false)
+  resolved_at DateTime? @db.Timestamptz(6)
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+
+  device Device @relation(fields: [device_id], references: [id], onDelete: Cascade)
+
+  @@index([is_resolved, created_at(sort: Desc)])
+  @@index([device_id])
+  @@map("alerts")
+}
+
+/// Bitácora criptográficamente encadenada e inmutable (ISO 27001 A.5.9)
+model AuditLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  event_type     String   @db.VarChar(64)
+  actor          String   @default("system") @db.VarChar(120)
+  entity_type    String   @db.VarChar(40)
+  entity_id      String?  @db.VarChar(64)
+  description    String   @db.Text
+  metadata       Json     @default("{}")
+  previous_hash  String   @db.VarChar(64)
+  integrity_hash String   @db.VarChar(64)
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([created_at(sort: Desc)])
+  @@index([event_type])
+  @@map("audit_log")
+}

@@ -1,0 +1,84 @@
+{
+  "name": "Módulo 28 - Rogue Detector (Mock 192.168.100.0/24)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "id": "b1f2c3d4-0001-4000-8000-000000000001",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = new Date().toISOString();\n\nreturn [\n  {\n    json: {\n      subnet: \"192.168.100.0/24\",\n      data: {\n        scanned_count: 5,\n        devices: [\n          {\n            ip: \"192.168.100.10\",\n            mac: \"00:1A:2B:3C:4D:01\",\n            vendor: \"Dell Inc.\",\n            hostname: \"SRV-AD-CORP01\",\n            type: \"Servidor\",\n            risk_level: \"Bajo\",\n            scanned_at: now\n          },\n          {\n            ip: \"192.168.100.24\",\n            mac: \"3C:52:82:99:10:AA\",\n            vendor: \"HP Inc.\",\n            hostname: \"GISELE GH\",\n            type: \"Workstation\",\n            risk_level: \"Bajo\",\n            scanned_at: now\n          },\n          {\n            ip: \"192.168.100.50\",\n            mac: \"AA:BB:CC:DD:EE:FF\",\n            vendor: \"Android\",\n            hostname: \"Galaxy s26\",\n            type: \"Móvil\",\n            risk_level: \"Alto\",\n            scanned_at: now\n          },\n          {\n            ip: \"192.168.100.112\",\n            mac: \"F4:0F:24:81:6B:33\",\n            vendor: \"Android\",\n            hostname: \"Motorola G9\",\n            type: \"Móvil\",\n            risk_level: \"Medio\",\n            scanned_at: now\n          },\n          {\n            ip: \"192.168.100.205\",\n            mac: \"DE:AD:BE:EF:12:99\",\n            vendor: \"Raspberry Pi Trading\",\n            hostname: \"RPI-DROPBOX-ROGUE\",\n            type: \"IoT\",\n            risk_level: \"Crítico\",\n            scanned_at: now\n          }\n        ]\n      }\n    }\n  }\n];"
+      },
+      "id": "b1f2c3d4-0002-4000-8000-000000000002",
+      "name": "Mock Telemetry 192.168.100.0/24",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/api/v1/scans/ingest",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "b1f2c3d4-0003-4000-8000-000000000003",
+      "name": "POST Ingest Backend",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, 300]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Mock Telemetry 192.168.100.0/24",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mock Telemetry 192.168.100.0/24": {
+      "main": [
+        [
+          {
+            "node": "POST Ingest Backend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
